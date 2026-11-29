@@ -1,6 +1,6 @@
 /* V20 Sheet — offline shell.
    Bump CACHE when index.html changes so devices pick up the new version. */
-const CACHE = "vtm-sheet-v5";
+const CACHE = "vtm-sheet-v6";
 const SHELL = [
   "./",
   "./index.html",
@@ -22,10 +22,11 @@ self.addEventListener("install", function(e){
   );
 });
 
+/* Delete only this app's old caches (vtm-sheet-*): other apps are served from the same origin. */
 self.addEventListener("activate", function(e){
   e.waitUntil(
     caches.keys().then(function(keys){
-      return Promise.all(keys.filter(function(k){ return k !== CACHE; })
+      return Promise.all(keys.filter(function(k){ return k.indexOf("vtm-sheet-") === 0 && k !== CACHE; })
                              .map(function(k){ return caches.delete(k); }));
     }).then(function(){ return self.clients.claim(); })
   );
